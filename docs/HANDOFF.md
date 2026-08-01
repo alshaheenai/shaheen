@@ -34,10 +34,18 @@
 - **الدستور** `.specify/memory/constitution.md` v1.0.0 (٦ مبادئ + قيود تشغيلية/سير عمل).
 - **`specs/001-baseline-as-built`** — توثيق رجعي للنظام المبني (مرجع).
 - **`specs/002-real-publishing`** — Phase 7 كامل: spec + clarify + plan + research + data-model + contracts + tasks. حالة المهام مُحدّثة في `tasks.md`.
+- **`specs/003-vps-deployment`** — Phase 10: spec + clarify + plan + research + data-model + contracts + tasks. **قطع المستودع مبنية** (T001–T018)؛ تنفيذ الخادم موقوف لإذن المالك.
+
+## Phase 10 — نشر VPS (قطع المستودع جاهزة ✅، تنفيذ الخادم موقوف)
+- **القرار المعماري:** Docker Compose (خدمتان: `web` Next.js standalone خلف `caddy` لـ TLS تلقائي) · crontab المضيف يدقّ `/api/cron/*` بترويسة `INGEST_SECRET` بتوقيت الخليج · أسرار في `.env` بالجذر خارج git · DNS عبر Cloudflare (DNS-only أولاً) → `109.199.111.27` · تنبيه فشل عبر تيليجرام · تحصين `ufw`(22/80/443)+SSH بمفتاح.
+- **قطع المستودع المبنية:** `apps/web/Dockerfile` · `docker-compose.yml` · `Caddyfile` · `.dockerignore` · `next.config.ts` (output: standalone) · `deploy/{cron-run.sh, crontab.example, backup.sh, .env.production.example, runbook.md}`.
+- **إصلاح حاجز (تطبيق):** البناء والنشر كانا يحسبان «اليوم» بـ UTC والمواعيد بتوقيت الخليج → كان سيكسر النشر الآلي ليلياً (404). أُضيفت `src/lib/time.ts` `gulfDate()` وتُستخدم في `pipeline/run.ts` و`cron/publish/route.ts`. مُتحقَّق: تطابق التاريخ.
+- **بوابة النشر مؤكَّدة:** زر «اعتماد» تيليجرام هو الوحيد الذي يُنشئ صف `published_issues`؛ cron النشر يقرأ صف اليوم فقط وإلا 404 → الإنسان-في-الحلقة محفوظ (لا كود جديد).
+- **الخطوات الموقوفة (G1–G6 في `specs/003-vps-deployment/tasks.md` و`deploy/runbook.md`):** تزويد/تحصين · DNS · أوّل بناء/تشغيل عام · `setWebhook` تيليجرام · تدوير المفاتيح · حسم المشترك التجريبي. تُنفَّذ بوكيل سيرفر منفصل وبإذن المالك.
+- **تحقّق محلّي متبقٍّ:** بناء صورة Docker (T011) مؤجّل حتى تشغيل Docker Desktop (الخدمة كانت متوقّفة).
 
 ## المتبقّي
 - **متبقّي من Phase 7:** `T023` — **النشرة الجماعية** (`lib/publish/email.ts`: إرسال دفعات Resend لكل المشتركين الفعّالين + List-Unsubscribe + idempotency). **لم تُبنَ بعد، وموقوفة (gated)** حتى إذن صريح.
-- **التالي — Phase 10: النشر على VPS** (Contabo، `109.199.111.27`, Ubuntu 24.04؛ السيرفر جاهز الآن) + جدولة cron تدقّ نقاط النهاية (جمع 11م / بناء 12ص / مراجعة 12:30 / نشر 3ص) + نسخ احتياطي. الأفضل البدء هنا لأن `pnpm dev` غير مستقر محلياً.
 - **بقية المراحل:** 4) الهدايا (غنيمة اليوم) · 6) صور nano-banana (عبر OpenRouter) · 8) الموجز الأسبوعي · 9) التحليلات + روابط تقييم القرّاء + ربط Sentry.
 - **مؤجّلات المحرك:** dedup دلالي · عقدة تحقّق · مصدر The Neuron · X (مؤجّلة — تحتاج طبقة API مدفوعة ~$100+/شهر).
 
@@ -49,4 +57,4 @@
 ## طريقة العمل (Spec Kit) — بالترتيب لكل عمل جديد
 الدستور والمواصفات الأساسية جاهزة. لأي ميزة/مرحلة جديدة: `/speckit.specify` → `/speckit.clarify` → `/speckit.plan` → `/speckit.tasks` → `/speckit.implement`، مع اختبار حيّ قبل الاعتماد، وإيقاف عند الخطوات الحسّاسة (هجرات إنتاج، إرسال حقيقي، DNS، نشر عام) لإذن المستخدم خطوة بخطوة.
 
-**ابدأ التالي:** Phase 10 (نشر VPS) — أو إنهاء `T023` (النشرة الجماعية) بإذن صريح.
+**ابدأ التالي:** تنفيذ خطوات الخادم Phase 10 (G1–G6 في `specs/003-vps-deployment/`) بوكيل سيرفر وبإذن المالك — يبدأ بتشغيل Docker وبناء الصورة محلياً (T011)، ثم التزويد/DNS/النشر العام. أو إنهاء `T023` (النشرة الجماعية) بإذن صريح.

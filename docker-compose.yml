@@ -1,0 +1,50 @@
+# الشاهين — مكدّس الإنتاج: التطبيق (web) خلف Caddy (TLS تلقائي).
+# يقرأ المتغيّرات من ‎.env‎ في هذا المجلد (تعبئة build args + env_file للتشغيل).
+# n8n يُضاف لاحقاً كخدمة ثالثة عند الحاجة.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # NEXT_PUBLIC_* تُحقن وقت البناء (تُضمَّن في الواجهة). من ‎.env‎.
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_BRAND_NAME: ${NEXT_PUBLIC_BRAND_NAME}
+        NEXT_PUBLIC_POSTHOG_KEY: ${NEXT_PUBLIC_POSTHOG_KEY}
+        NEXT_PUBLIC_POSTHOG_HOST: ${NEXT_PUBLIC_POSTHOG_HOST}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN}
+    env_file:
+      - .env # أسرار التشغيل (service_role، INGEST_SECRET، telegram، resend…)
+    restart: unless-stopped
+    ports:
+      # loopback فقط: Caddy يصل عبر شبكة docker، وكرون المضيف يصل عبر 127.0.0.1.
+      # غير منشور للعموم — لا يُسمع على الواجهة الخارجية.
+      - "127.0.0.1:3000:3000"
+    networks:
+      - shaheen
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # شهادات Let's Encrypt — تبقى عبر إعادة التشغيل
+      - caddy_config:/config
+    depends_on:
+      - web
+    networks:
+      - shaheen
+
+networks:
+  shaheen:
+
+volumes:
+  caddy_data:
+  caddy_config:

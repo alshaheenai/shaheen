@@ -1,0 +1,11 @@
+# الشاهين — Caddy: TLS تلقائي (Let's Encrypt) + عكس للتطبيق.
+# Caddy يجلب الشهادة ويجدّدها تلقائياً، ويعيد توجيه HTTP→HTTPS تلقائياً.
+# يتطلّب أن يشير DNS لـ alshaheenai.com إلى هذا الخادم (Cloudflare DNS-only أولاً).
+# النطاق الأساسي فقط الآن (يتفادى تعطّل شهادة www لو لم يُضف سجلّه).
+# لإضافة www لاحقاً: أضف سجل A لـ www ثم اجعل السطر:
+#   alshaheenai.com, www.alshaheenai.com {
+
+alshaheenai.com {
+	encode zstd gzip
+	reverse_proxy web:3000
+}

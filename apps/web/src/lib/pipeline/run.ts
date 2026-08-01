@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { chatJSON, resetModelCache, resetUsage, getUsage } from "@/lib/openrouter";
 import { getPostHogClient } from "@/lib/posthog";
 import type { Json } from "@/lib/database.types";
+import { gulfDate } from "@/lib/time";
 import * as P from "./prompts";
 import type {
   Candidate,
@@ -285,7 +286,7 @@ export async function buildDailyIssue(opts?: { candidateLimit?: number }): Promi
     }
 
     // 7. persist draft
-    const today = new Date().toISOString().slice(0, 10);
+    const today = gulfDate();
     const { data: draft } = await supabase
       .from("draft_issues")
       .insert({

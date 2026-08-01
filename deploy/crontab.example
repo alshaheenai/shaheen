@@ -1,0 +1,20 @@
+# الشاهين — الجدولة اليومية (توقيت الخليج).
+# التثبيت على الخادم:  crontab deploy/crontab.example   (بعد ضبط SHAHEEN أدناه)
+# يفترض ضبط منطقة المضيف على Asia/Riyadh أيضاً؛ CRON_TZ يضمن التوقيت بصرف النظر.
+
+CRON_TZ=Asia/Riyadh
+SHELL=/bin/bash
+SHAHEEN=/opt/shaheen
+# مسار المستودع على الخادم — عدّله ليطابق موقع docker-compose.yml.
+
+# 23:00 — جمع RSS → raw_items
+0 23 * * * cd $SHAHEEN && deploy/cron-run.sh ingest >> /var/log/shaheen-cron.log 2>&1
+
+# 00:00 — بناء عدد اليوم → draft_issues
+0 0 * * * cd $SHAHEEN && deploy/cron-run.sh build-issue >> /var/log/shaheen-cron.log 2>&1
+
+# 00:30 — إرسال المسودّة للمراجعة عبر تيليجرام
+30 0 * * * cd $SHAHEEN && deploy/cron-run.sh send-review >> /var/log/shaheen-cron.log 2>&1
+
+# 03:00 — نشر العدد المُعتمد (يردّ 404 ويتخطّى إن لم يُعتمد)
+0 3 * * * cd $SHAHEEN && deploy/cron-run.sh publish >> /var/log/shaheen-cron.log 2>&1

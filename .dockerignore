@@ -1,0 +1,35 @@
+# Build context is the monorepo root (compose: context: ., dockerfile: apps/web/Dockerfile).
+# Keep package manifests, lockfile, workspace config and apps/web source; drop the rest.
+
+# Dependencies & build outputs (reinstalled/rebuilt inside the image)
+**/node_modules
+**/.next
+**/dist
+**/build
+**/.turbo
+
+# Secrets — NEVER copy into the image (NEXT_PUBLIC_* come in as build args)
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.example
+
+# VCS, CI, editor
+.git
+.gitignore
+.github
+.vscode
+.idea
+
+# Claude / worktrees / specs / docs — not needed to build the app
+.claude
+.specify
+.mcp.json
+specs
+docs
+**/*.md
+
+# OS / logs / misc
+**/.DS_Store
+**/*.log
+npm-debug.log*

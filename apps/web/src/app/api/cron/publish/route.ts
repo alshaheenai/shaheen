@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publishIssue } from "@/lib/publish/run";
+import { gulfDate } from "@/lib/time";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
   let targetId = body.issueId;
   if (!targetId) {
     const supabase = createAdminClient();
-    const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD (UTC)
+    const today = gulfDate(); // YYYY-MM-DD in Asia/Riyadh — matches build's issue_date
     const { data } = await supabase
       .from("published_issues")
       .select("id")
