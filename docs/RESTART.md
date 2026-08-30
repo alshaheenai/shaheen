@@ -7,6 +7,23 @@
 
 ---
 
+> ## ⚠️ تحديث ٣٠ أغسطس ٢٠٢٦ — **تغيّر السيرفر**
+>
+> رُحّل المشروع من `13.140.187.42` إلى **`109.199.111.27`**، لأن السيرفر القديم أُلغي (كان يكلّف 13.17 شهرياً مقابل 7.82، ولم يبقَ عليه سوى هذا المشروع بعد حذف Minecraft).
+>
+> **ما تغيّر فعلياً:**
+> - عنوان SSH وكل الأوامر في هذه الوثيقة — **حُدّثت كلها**.
+> - سجلا A لـ`alshaheenai.com` و`www` في Cloudflare → `109.199.111.27` (ما زالا **DNS-only/سحابة رمادية**، وهو شرط تحدّي ACME).
+> - شهادة Let's Encrypt أُعيد إصدارها تلقائياً في ٣٠ أغسطس (تنتهي ٢٨ نوفمبر ٢٠٢٦).
+>
+> **ما لم يتغيّر:** المسار `/root/shaheen` نفسه، وملف `/root/shaheen-cron.disabled` نفسه (نُسخ كما هو ويعمل بلا تعديل)، وقاعدة البيانات (Supabase سحابي، خارج السيرفر أصلاً)، وحالة الإيقاف المؤقّت (الكرون معطّل والويبهوك محذوف).
+>
+> **⏰ خلل التوقيت في §٧ ما زال قائماً:** السيرفر الجديد أيضاً على `Europe/Berlin`، فتجاهُل `CRON_TZ=Asia/Riyadh` لم يُحلّ بالترحيل.
+>
+> **بند مفتوح:** ترحيل قاعدة البيانات `supabase/migrations/0003_editorial_notes.sql` (ميزة «نصيحة الشاهين») **لم يُطبَّق على Supabase السحابي بعد** — طبّقه قبل استخدام الميزة.
+
+---
+
 ## ١. ما هو الشاهين، وكيف كان يعمل يوم توقّف
 
 نشرة ذكاء اصطناعي يومية عربية لروّاد الأعمال الخليجيين. كل المنطق في `apps/web` (Next.js 16، monorepo بـ pnpm). التركيز التحريري: «AI ← فرصة أو أداة يبنيها رائد أعمال»، مفروض بـ **بوابة relevance** في `lib/pipeline/run.ts`.
@@ -27,13 +44,13 @@
 ## ٢. السيرفر — كيف تصل إليه وماذا يشاركه
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 claude@13.140.187.42
+ssh -i ~/.ssh/id_ed25519 claude@109.199.111.27
 ```
 
-- **المزوّد: Contabo** — `Cloud VPS 20 SSD` (`vmi3372872` / hostname `projects-vps-2`) · Ubuntu 24.04 · 6 vCPU · 12GiB · 200GB
-  *(`HANDOFF.md` كان يسمّيه «AWS» — خطأ. وهو لم يستبدل السيرفر الأول `109.199.111.27`، الذي ما زال الرئيسي لمشاريع أخرى.)*
+- **المزوّد: Contabo** — hostname `projects-vps` · Ubuntu 24.04 · 4 vCPU · 7.8GiB · 145GB
+  *(**تغيّر السيرفر في ٣٠ أغسطس ٢٠٢٦.** كان المشروع على `13.140.187.42` (`projects-vps-2`) ثم رُحّل إلى هذا السيرفر قبل إلغاء الثاني. `HANDOFF.md` يسمّي القديم «AWS» — خطأ، كلاهما Contabo.)*
 - المستخدم `claude` ضمن `sudo` و`docker`، وله `sudo` بلا كلمة مرور. **الدخول بمفتاح SSH فقط** (`PasswordAuthentication no`, `PermitRootLogin no`).
-- **وثائق السيرفر الكاملة في مشروع منفصل:** `~/Documents/Proj/VPS/server-2/` — وقاعدته **موافقة صريحة قبل أي تعديل**.
+- **وثائق السيرفر الكاملة في مشروع منفصل:** `~/Documents/Proj/VPS/server-1/` — وقاعدته **موافقة صريحة قبل أي تعديل**.
 - **نسخة Contabo التلقائية اليومية للـ VPS مفعّلة** — لكنها **لا تغطّي قاعدة البيانات**، فهي مُستضافة على Supabase السحابي خارج السيرفر.
 
 **السيرفر مشترك بكثافة — لا تلمس ما ليس للشاهين:**
@@ -55,7 +72,7 @@ ssh -i ~/.ssh/id_ed25519 claude@13.140.187.42
 
 | الخدمة | المعرّف | الدور | الكلفة |
 |---|---|---|---|
-| **Contabo VPS** | `13.140.187.42` | يستضيف الحاوية خلف Traefik | متكرّر — **مشترك، يجب أن يبقى** |
+| **Contabo VPS** | `109.199.111.27` | يستضيف الحاوية خلف Traefik | متكرّر — **مشترك مع ١٥ مشروعاً آخر، يجب أن يبقى** |
 | **Supabase (سحابي)** | `tciiwpzkgtsoypuaghld` · `eu-central-1` | قاعدة البيانات + المصادقة | تحقّق من الباقة |
 | **OpenRouter** | نموذج لكل مهمة من جدول `ai_models_config` | كل نداءات الذكاء الاصطناعي | ~`$0.089`/يوم أثناء التشغيل |
 | **Resend** | `news@alshaheenai.com` | تأكيد الاشتراك + النشرة | مجاني عند هذا الحجم |
@@ -122,7 +139,7 @@ ssh -i ~/.ssh/id_ed25519 claude@13.140.187.42
 
 ```bash
 curl -sI https://alshaheenai.com | head -1        # متوقع: 200
-dig +short alshaheenai.com                        # متوقع: 13.140.187.42
+dig +short alshaheenai.com                        # متوقع: 109.199.111.27
 ```
 
 - **200؟** الحاوية نجت — تخطَّ إلى (ب).
@@ -135,7 +152,7 @@ dig +short alshaheenai.com                        # متوقع: 13.140.187.42
 > ⚠️ **ليس `crontab -e`.** الجدولة ملف نظام: `/etc/cron.d/shaheen` (`644 root:root`، كل سطر ينفّذ كـ `root`).
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 claude@13.140.187.42
+ssh -i ~/.ssh/id_ed25519 claude@109.199.111.27
 sudo mv /root/shaheen-cron.disabled /etc/cron.d/shaheen     # عكس خطوة الإيقاف ج١
 sudo chown root:root /etc/cron.d/shaheen && sudo chmod 644 /etc/cron.d/shaheen
 systemctl is-active cron                                     # يجب: active
@@ -217,7 +234,7 @@ curl -sS "https://api.telegram.org/bot<TOKEN>/getWebhookInfo"
 #    متوقع: url=https://alshaheenai.com/api/telegram/webhook · last_error_message=null
 
 # ٥) الكرون يطلق فعلاً (وفي الوقت الصحيح بعد إصلاح §٦-ج)
-ssh -i ~/.ssh/id_ed25519 claude@13.140.187.42 \
+ssh -i ~/.ssh/id_ed25519 claude@109.199.111.27 \
   'sudo journalctl -u cron --since "2 days ago" --no-pager | grep alshaheenai | tail -4'
 
 # ٦) الفحص الحاسم — صباح اليوم التالي: صف جديد في pipeline_runs
