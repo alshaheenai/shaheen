@@ -1,0 +1,12 @@
+[Unit]
+Description=Shaheen build-issue at 21:15 Riyadh time
+
+[Timer]
+Unit=shaheen@build-issue.service
+OnCalendar=*-*-* 21:15:00 Asia/Riyadh
+# A missed run is a skipped issue, not one to replay hours late.
+Persistent=false
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

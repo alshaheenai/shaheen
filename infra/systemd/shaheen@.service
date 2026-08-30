@@ -1,0 +1,12 @@
+[Unit]
+Description=Shaheen pipeline job: %i
+Documentation=file:///root/shaheen/infra/systemd/README.md
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/shaheen-job.sh %i
+# The endpoints are slow by design (build-issue calls OpenRouter, publish sends
+# email). Give them room, but never let one hang into the next day's run.
+TimeoutStartSec=1800

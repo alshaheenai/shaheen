@@ -1,0 +1,12 @@
+[Unit]
+Description=Shaheen publish at 07:00 Riyadh time
+
+[Timer]
+Unit=shaheen@publish.service
+OnCalendar=*-*-* 07:00:00 Asia/Riyadh
+# A missed run is a skipped issue, not one to replay hours late.
+Persistent=false
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
