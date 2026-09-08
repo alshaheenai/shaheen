@@ -1,3 +1,5 @@
+> ⚠️ **2026-09-08: اسم «الشاهين» سُحب من هذا المشروع** لصالح مشروع مدرّب القدرات. المشروع بلا اسم حتى إشعار آخر ولم يتغير فيه شيء تقنياً. التفاصيل: `docs/NAME-WITHDRAWN.md`.
+
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
